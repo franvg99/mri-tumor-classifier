@@ -22,7 +22,7 @@ SARTAJ + Br35H, ya dividido en Training/Testing por clase.
 ## Stack tecnológico
 
 - **Prototipado (Bimestre 1):** entorno local, Python, PyTorch
-- **Cloud (Bimestre 2):** AWS S3 (almacenamiento), IAM (permisos) y Amazon SageMaker (inferencia), dentro del **plan gratuito de AWS**
+- **Cloud (Bimestre 2):** AWS S3 (almacenamiento), IAM (permisos) y Amazon SageMaker (inferencia), dentro del **plan gratuito de AWS**. El entrenamiento se hizo en local: no se reentrenó en SageMaker (decisión cerrada, ver el punto 7 de la [documentación técnica](docs/documentacion_tecnica.md))
 - **Modelo:** Transfer learning con EfficientNet-B0 (backbone preentrenado en ImageNet, congelado)
 - **Entrenamiento:** Adam (`learning_rate = 0.001`), hasta 30 épocas con early stopping (paciencia 5) sobre el recall de validación
 
@@ -42,8 +42,7 @@ mri-tumor-classifier/
 ├── src/
 │   ├── data/          # Preprocesamiento, augmentation, utilidades S3
 │   ├── models/        # Arquitectura, entrenamiento, evaluación
-│   ├── inference/      # Handlers de inferencia (SageMaker endpoint)
-│   └── pipeline/       # Orquestación (SageMaker Pipelines, opcional)
+│   └── inference/      # Handlers de inferencia (SageMaker endpoint)
 ├── scripts/          # Puntos de entrada ejecutables (empaquetado, rol de IAM, despliegue)
 ├── tests/            # Tests unitarios
 └── docs/             # Documentación técnica (arquitectura, model card)
@@ -98,7 +97,30 @@ python -m scripts.deploy_endpoint borrar            # siempre, al terminar
 
 ## Estado actual
 
-🚧 En desarrollo — Bimestre 2. Ya terminé el EDA, el preprocesamiento, el entrenamiento y la evaluación del modelo: **92,5% de recall promedio sobre test** (1,3% de tumores predichos como "sin tumor"), excluidas las imágenes con copia casi idéntica en train, con una prueba de estrés de brillo que descarta el brillo como señal principal. El 1,3% vale para imágenes como las de la fuente principal: en los pocos tumores de test con imágenes chicas sube a 43,5% (10 de 23), una señal de que el modelo usa en parte la fuente como atajo. Detalle en la [model card](docs/model_card.md). El modelo se desplegó en un endpoint de SageMaker el 25/11/2026: respondió igual que en local en las 40 imágenes de prueba, y se eliminó al terminar para no generar costos ([arquitectura](docs/architecture.md)). Queda pendiente el etiquetado manual de secuencias de resonancia, idealmente con un profesional médico.
+✅ **Proyecto finalizado** (entrega final: 9/12/2026).
+
+- **Modelo:** EfficientNet-B0 con el backbone congelado, entrenado en local. **92,5% de recall
+  promedio sobre test**, excluidas las imágenes con copia casi idéntica en train, y 13 de 1.031
+  tumores predichos como "sin tumor" (1,3%). Ese 1,3% vale para imágenes como las de la fuente
+  principal: en los pocos tumores de test con imágenes chicas sube a 43,5% (10 de 23), una señal
+  de que el modelo usa en parte la fuente como atajo. Detalle en la [model card](docs/model_card.md).
+- **Prueba de estrés de brillo:** el brillo no es la señal principal del modelo, aunque existe una
+  sensibilidad leve fuera del rango del augmentation.
+- **Despliegue:** el modelo se publicó en un endpoint de SageMaker el 25/11/2026, respondió igual
+  que en local en las 40 imágenes de prueba y se eliminó al terminar para no generar costos
+  ([arquitectura](docs/architecture.md)).
+
+### Trabajo futuro
+
+Quedó fuera del alcance de la entrega:
+
+1. **Rehacer la división y reentrenar**, agrupando cada imagen con sus copias casi idénticas en
+   un mismo conjunto. Se había previsto en SageMaker, pero AWS no aprobó a tiempo la cuota de
+   entrenamiento y se acordó con el tutor conservar el modelo actual.
+2. **Validar el tipo de secuencia (T1, T2, FLAIR) con un profesional médico**, sobre una muestra
+   de test que incluya los tumores predichos como "sin tumor". Se armó la muestra, pero no se
+   obtuvo la respuesta dentro del plazo.
+3. **Tests de `train.py`** (early stopping y congelamiento de BatchNorm).
 
 ## Autor
 

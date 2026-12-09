@@ -197,8 +197,8 @@ un patrón que el análisis de intensidades no mostraba:
 - **notumor** mezcla secuencias: además de T1, aparecen imágenes con el líquido
   cefalorraquídeo brillante (compatibles con **T2**) y otras compatibles con **FLAIR**.
 
-La identificación es visual y no la hizo un especialista; queda pendiente de
-confirmación por un profesional médico. La grilla de imágenes por clase sobre la que se
+La identificación es visual y no la hizo un especialista; no se llegó a confirmar con un
+profesional médico dentro del plazo del proyecto. La grilla de imágenes por clase sobre la que se
 basa está en `notebooks/02_preprocessing_debug.ipynb`, sección 4.
 
 **Por qué es más grave que la diferencia de brillo:**
@@ -215,11 +215,13 @@ basa está en `notebooks/02_preprocessing_debug.ipynb`, sección 4.
 - **Acoto el uso previsto del modelo a imágenes T1 con contraste**, la única secuencia
   representada en las clases con tumor. Queda registrado en la
   [model card](model_card.md).
-- **Etiquetado manual de secuencias en la evaluación (pendiente):** clasificar a mano,
+- **Etiquetado manual de secuencias en la evaluación (no realizado):** clasificar a mano,
   idealmente con participación de un profesional médico, una muestra de imágenes
   notumor de test como T1 o T2/FLAIR, y comparar el recall del modelo en cada grupo. Si
   el modelo solo reconoce correctamente las T2/FLAIR, aprendió la secuencia y no la
   ausencia de tumor. Sigue la misma lógica que la prueba de estrés de brillo del punto 4.
+  Se armó una muestra a ciegas de 50 imágenes para un profesional, pero la respuesta no
+  llegó antes de la entrega. Queda como trabajo futuro.
 
 ### 7. Copias casi idénticas que el deduplicado no detecta (25/11/2026)
 
@@ -245,10 +247,12 @@ clases con tumor casi no varían. Detalle y sensibilidad al umbral en la
 - `evaluate.py` excluye de test las imágenes con copia en train e informa ambos resultados.
 - Conservo el modelo actual. Excluir las copias de test corrige la medición, pero no el
   entrenamiento ni la elección de la época.
-- Si AWS aprueba la cuota de Training Jobs antes del 02/12/2026, rehago la división de modo
-  que cada imagen y sus copias queden en un mismo conjunto, y reentreno en SageMaker. En ese
-  caso hay que volver a evaluar el balance de clases (punto 1): notumor tiene alrededor de 863
-  imágenes distintas sobre 1.681.
+- No reentreno. El plan era rehacer la división de modo que cada imagen y sus copias quedaran
+  en un mismo conjunto, y reentrenar en SageMaker si AWS aprobaba la cuota de Training Jobs
+  antes del 02/12/2026. La cuota no se aprobó en ese plazo y, de acuerdo con el tutor, la
+  entrega se hace con el modelo actual y la evaluación corregida. Queda como trabajo futuro;
+  en ese caso hay que volver a evaluar el balance de clases (punto 1): notumor tiene alrededor
+  de 863 imágenes distintas sobre 1.681.
 
 ### 8. Los falsos negativos se concentran en las imágenes chicas (25/11/2026)
 
@@ -265,18 +269,18 @@ El tamaño no llega al modelo, pero acompaña a la fuente: es compatible con el 
 
 - La [model card](model_card.md) informa la tasa de falsos negativos graves por separado, además
   de la general.
-- El etiquetado manual de secuencias (punto 6) pasa a incluir estas imágenes: permitiría saber si
-  el factor es la secuencia.
+- La muestra para el etiquetado manual de secuencias (punto 6) incluyó estas imágenes: habría
+  permitido saber si el factor es la secuencia. Ese etiquetado no se completó.
 
 ## Convenciones de código a respetar
 
-- Ya implementé `src/data/`, `src/models/` y `src/inference/`, y en `scripts/` el
-  empaquetado, el rol de IAM y el despliegue. Siguen como stubs con `NotImplementedError`
-  `src/pipeline/`, `scripts/launch_training_job.py` y `scripts/upload_to_s3.py`.
+- El código está en `src/data/`, `src/models/` y `src/inference/`, y en `scripts/` el
+  empaquetado, el rol de IAM y el despliegue. Los esqueletos previstos para entrenar en
+  SageMaker (lanzamiento del Training Job, subida del dataset a S3 y SageMaker Pipelines) se
+  eliminaron al cerrar el proyecto, porque ese entrenamiento no se realizó.
 - `src/inference/inference.py` implementa las 4 funciones fijas de SageMaker script mode
   (`model_fn`, `input_fn`, `predict_fn`, `output_fn`); nombres y firmas los impone
   SageMaker, no son negociables.
-- `src/pipeline/sagemaker_pipeline.py` lo dejo como stretch goal opcional, no prioritario.
 - El endpoint se elimina después de cada prueba (`deploy_endpoint.py borrar`): factura por
   hora aunque no reciba solicitudes. El resto de las decisiones de infraestructura está en
   `architecture.md`.
@@ -286,13 +290,16 @@ El tamaño no llega al modelo, pero acompaña a la fuente: es compatible con el 
 Ver la sección "Cómo correr en local" de [`README.md`](../README.md) para el setup del
 entorno (venv, kernel de Jupyter, credenciales de Kaggle).
 
-## Próximos pasos
+## Trabajo futuro
 
-1. Etiquetado manual de secuencias (T1/T2/FLAIR) sobre una muestra de test, idealmente
-   con un profesional médico (punto 6 de los hallazgos).
-2. Tests de `train.py` (lógica de early stopping y congelamiento de BatchNorm).
-3. Rehacer la división y reentrenar en SageMaker (punto 7 de los hallazgos), si AWS aprueba
-   la cuota antes del 02/12/2026.
+El proyecto se cerró el 9/12/2026. Quedaron fuera del alcance de la entrega:
+
+1. Rehacer la división agrupando las copias casi idénticas y reentrenar (punto 7 de los
+   hallazgos). `train.py` mantiene la convención de SageMaker, por lo que puede usarse como
+   `entry_point` de un Training Job sin modificarse.
+2. Etiquetado manual de secuencias (T1/T2/FLAIR) sobre una muestra de test, idealmente
+   con un profesional médico (puntos 6 y 8 de los hallazgos).
+3. Tests de `train.py` (lógica de early stopping y congelamiento de BatchNorm).
 
 La evaluación sobre test (métricas por clase, matriz de confusión, ROC-AUC y prueba de
 estrés de brillo) se completó el 25/10/2026 y se corrigió el 25/11/2026; los resultados están

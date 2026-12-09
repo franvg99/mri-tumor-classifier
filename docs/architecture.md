@@ -40,8 +40,7 @@ flowchart TD
 | Endpoint | Desplegado, probado y eliminado | `scripts/deploy_endpoint.py` |
 | Cliente | Implementado | `src/inference/predictor.py` |
 | Alerta de gasto | Creada | AWS Budgets: US$ 5 por mes, con avisos por correo al 85% y al 100% del gasto, y al 100% del gasto previsto |
-| Training Job | No ejecutado: la cuota de la cuenta es 0 y el aumento está solicitado | `scripts/launch_training_job.py` (sin implementar) |
-| SageMaker Pipelines | Opcional, no implementado | `src/pipeline/sagemaker_pipeline.py` (sin implementar) |
+| Training Job | No ejecutado: la cuota de la cuenta es 0 y el aumento solicitado no se aprobó antes de la entrega | El modelo se entrenó en local con `src/models/train.py` |
 
 ## Prueba del despliegue (25/11/2026)
 
@@ -124,7 +123,7 @@ El diseño original contemplaba el esquema anterior del free tier, con horas men
 | Vencimiento | 25/05/2027, o antes si se agota el crédito |
 | Región | `us-east-2`, asignada por AWS y no modificable |
 | Cuota de endpoints `ml.m5.xlarge` | 16 |
-| Cuota de Training Jobs `ml.m5.xlarge` | 0 (aumento a 1 solicitado el 25/11/2026) |
+| Cuota de Training Jobs `ml.m5.xlarge` | 0 (aumento a 1 solicitado el 25/11/2026, sin aprobar al cierre del proyecto) |
 
 La página de precios de SageMaker todavía publica las horas gratuitas, pero no verifiqué que se apliquen a este plan. Por eso calculo los costos a precio completo y los considero a cargo del crédito.
 

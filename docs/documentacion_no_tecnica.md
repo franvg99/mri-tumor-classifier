@@ -72,7 +72,8 @@ antes de entrenar el modelo; las últimas, de evaluarlo:
   modelo podría aprender a asociar "aspecto de T2" con "sin tumor", y ante una T2 con
   tumor respondería "sin tumor", que es justamente el error más grave. Por eso limito el
   uso del modelo a imágenes T1 con contraste. Medir si el modelo cae en este atajo requiere
-  clasificar a mano una muestra de imágenes por secuencia, y sigue pendiente.
+  clasificar a mano una muestra de imágenes por secuencia. Preparé esa muestra para un
+  profesional, pero no llegué a tener la respuesta antes de la entrega.
 - **Las imágenes no vienen etiquetadas con el tipo de corte** (axial, sagital o coronal),
   y el dataset mezcla los tres sin indicarlo.
 - **Confunde gliomas con meningiomas.** El 12% de los gliomas se clasifica como
@@ -141,8 +142,10 @@ Ya terminé el análisis exploratorio de datos (EDA), elegí la tecnología y el
 (PyTorch y EfficientNet-B0), y preparé los datos: eliminé las imágenes repetidas, separé
 las imágenes en grupos de entrenamiento, validación y prueba, y definí las variaciones
 artificiales que se aplican durante el entrenamiento. Después entrené el modelo, lo
-evalué y lo publiqué en la nube. Queda pendiente que un profesional médico revise una
-muestra de imágenes para identificar el tipo de secuencia de resonancia. Ver
+evalué y lo publiqué en la nube. El proyecto quedó terminado el 9/12/2026. Quedaron para
+más adelante dos mejoras: que un profesional médico revise una muestra de imágenes para
+identificar el tipo de secuencia de resonancia, y volver a entrenar el modelo separando las
+imágenes repetidas antes de dividirlas en grupos. Ver
 [`model_card.md`](model_card.md) para el detalle técnico-formal del modelo.
 
 ---

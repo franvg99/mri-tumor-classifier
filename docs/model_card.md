@@ -194,7 +194,7 @@ medio entre "Sin tumor" y glioma medida en el EDA.
   imagen, y no exclusivamente al atajo.
 - **Alcance de la prueba:** solo evalúa el brillo global. No descarta que el modelo use
   otras características propias de la fuente, en particular el tipo de secuencia de
-  resonancia (ver Limitaciones), que requiere un etiquetado manual.
+  resonancia (ver Limitaciones), que requiere un etiquetado manual no realizado.
 
 ## Limitaciones
 
@@ -203,8 +203,9 @@ medio entre "Sin tumor" y glioma medida en el EDA.
   contraste o nitidez. La evaluación de test las excluye, pero el modelo se entrenó y su
   época se eligió con ellas presentes (118 de las 701 imágenes de validación). Además, las
   imágenes "Sin tumor" realmente distintas son muchas menos que las disponibles: unas 863
-  de 1.681. La corrección completa es rehacer la división y reentrenar, prevista en
-  SageMaker si AWS aprueba la cuota solicitada antes del 02/12/2026.
+  de 1.681. La corrección completa es rehacer la división y reentrenar. Estaba prevista en
+  SageMaker, pero la cuota de entrenamiento no se aprobó a tiempo y, de acuerdo con el tutor,
+  el proyecto se entrega con este modelo. Queda como trabajo futuro.
 - **Sin identificación de pacientes.** El dataset no indica a qué paciente corresponde cada
   imagen, por lo que cortes distintos de una misma persona pueden estar en train y en test.
   Excluir las copias no resuelve este punto.
@@ -223,11 +224,11 @@ medio entre "Sin tumor" y glioma medida en el EDA.
   [documentación técnica](documentacion_tecnica.md)).
 - **Tipo de secuencia de resonancia confundido con la clase:** las clases con tumor son,
   casi en su totalidad, imágenes T1 con contraste, mientras que "Sin tumor" mezcla T1,
-  T2 y FLAIR (identificación visual sobre una muestra, pendiente de confirmación
-  médica). El modelo puede asociar el aspecto T2/FLAIR con "Sin tumor", lo que ante una
+  T2 y FLAIR (identificación visual sobre una muestra, no confirmada por un
+  profesional médico). El modelo puede asociar el aspecto T2/FLAIR con "Sin tumor", lo que ante una
   imagen T2 con tumor produciría un falso negativo. El augmentation de intensidad no
-  corrige esta diferencia. Se evaluará con un etiquetado manual de secuencias sobre una
-  muestra de test.
+  corrige esta diferencia. Medirlo requiere un etiquetado manual de secuencias sobre una
+  muestra de test, que no se completó dentro del plazo del proyecto.
   La prueba de estrés de brillo (25/10/2026) mostró que el brillo global no es la señal
   principal del modelo, aunque existe una sensibilidad leve fuera del rango del
   augmentation (ver Métricas de evaluación).

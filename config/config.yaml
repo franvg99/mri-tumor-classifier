@@ -1,11 +1,9 @@
-# Configuración del proyecto — completar a medida que avancen las fases
+# Configuración del proyecto (valores finales al cierre, 9/12/2026)
 
 aws:
   region: us-east-2  # asignada por AWS al proyecto; no se puede cambiar
   s3_bucket: mri-tumor-classifier-fg-2026
-  s3_raw_prefix: raw/
-  s3_processed_prefix: processed/
-  s3_models_prefix: models/
+  s3_models_prefix: models/  # el dataset no se sube a S3: solo el paquete del modelo
 
 data:
   classes: [glioma, meningioma, pituitary, notumor]
@@ -23,7 +21,7 @@ training:
   learning_rate: 0.001  # Adam; curvas suaves y sin oscilaciones en la corrida del 25/10/2026
   optimizer: adam
   early_stopping_metric: recall_macro_val  # métrica prioritaria del proyecto, no la loss
-  instance_type: ml.m5.xlarge  # free tier — sin GPU, sin Spot
+  instance_type: ml.m5.xlarge  # previsto para un Training Job que no se ejecutó; el entrenamiento fue local, en CPU
 
 inference:
   endpoint_instance_type: ml.m5.xlarge

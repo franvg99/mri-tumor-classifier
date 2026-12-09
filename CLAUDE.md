@@ -4,11 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado del repositorio
 
-**Ya están implementados `src/data/`** (`eda.py`, `dataset.py`, `preprocessing.py`, `augmentation.py`, con tests), **`src/models/architecture.py`** y **`src/models/evaluate.py`** (con tests) **`src/models/train.py`** (sin tests todavía), **`src/inference/`** y, en `scripts/`, `package_model.py`, `create_sagemaker_role.py` y `deploy_endpoint.py` (con tests, salvo el rol). El modelo entrenado queda en `models/model.pth` junto con `historial.json`, `curvas_entrenamiento.png`, `metricas_test.json`, `matriz_confusion_test.png` y `estres_brillo_test.{csv,png}` (no versionados). Resultados de test (corregidos el 25/11/2026) en `docs/model_card.md`: recall macro 92,5% sobre 1.146 imágenes sin copia en train (93,0% sobre las 1.403 originales), 13/1.031 tumores predichos como notumor, glioma→meningioma es la confusión principal. Los falsos negativos graves se concentran en tumores de menos de 300 px (10 de 23, contra 3 de 1.008): no citar el 1,3% sin esa advertencia. El endpoint se desplegó, se probó y se eliminó el 25/11/2026 (ver `docs/architecture.md`). **Siguen siendo esqueletos** `src/pipeline/sagemaker_pipeline.py`, `scripts/launch_training_job.py` y `scripts/upload_to_s3.py`: levantan `NotImplementedError`. Sus docstrings NO describen comportamiento existente: describen el contrato que hay que implementar y en qué fase corresponde hacerlo. Al trabajar en esos stubs, la tarea típica es completarlos respetando su docstring, no refactorizar código que ya anda.
+**Proyecto finalizado: entrega final el 9/12/2026.** No quedan tareas abiertas; lo que quedó afuera está en la sección "Trabajo futuro" del `README.md` y de `docs/documentacion_tecnica.md`.
+
+**Ya están implementados `src/data/`** (`eda.py`, `dataset.py`, `preprocessing.py`, `augmentation.py`, con tests), **`src/models/architecture.py`** y **`src/models/evaluate.py`** (con tests) **`src/models/train.py`** (sin tests todavía), **`src/inference/`** y, en `scripts/`, `package_model.py`, `create_sagemaker_role.py` y `deploy_endpoint.py` (con tests, salvo el rol). El modelo entrenado queda en `models/model.pth` junto con `historial.json`, `curvas_entrenamiento.png`, `metricas_test.json`, `matriz_confusion_test.png` y `estres_brillo_test.{csv,png}` (no versionados). Resultados de test (corregidos el 25/11/2026) en `docs/model_card.md`: recall macro 92,5% sobre 1.146 imágenes sin copia en train (93,0% sobre las 1.403 originales), 13/1.031 tumores predichos como notumor, glioma→meningioma es la confusión principal. Los falsos negativos graves se concentran en tumores de menos de 300 px (10 de 23, contra 3 de 1.008): no citar el 1,3% sin esa advertencia. El endpoint se desplegó, se probó y se eliminó el 25/11/2026 (ver `docs/architecture.md`). Los esqueletos para entrenar en SageMaker (`src/pipeline/`, `scripts/launch_training_job.py`, `scripts/upload_to_s3.py`) y los scripts de la validación de secuencias se eliminaron al cerrar el proyecto (8/12/2026): ese entrenamiento y esa validación no se hicieron.
 
 `notebooks/01_eda.ipynb` ya tiene el EDA armado y anda de punta a punta en local. `02_preprocessing_debug.ipynb` verifica el split y el augmentation y reproduce los experimentos de los atajos del dataset (brillo y secuencias). `03_model_experiments.ipynb` muestra arquitectura, entrenamiento, evaluación, errores y prueba de brillo a partir del modelo guardado (no reentrena).
 
-El repo ya está inicializado (`.git/` existe) con remoto en GitHub (`franvg99/mri-tumor-classifier`).
+El repo ya está inicializado (`.git/` existe) con remoto en GitHub (`franvg99/mri-tumor-classifier`), público.
 
 ## Comandos
 
@@ -48,11 +50,10 @@ KAGGLE_API_TOKEN=...
 
 Kaggle dejó de usar el par `username`/`key` del `kaggle.json` viejo; ahora es un token único. El notebook lo carga con `python-dotenv` (`load_dotenv()`) al arrancar.
 
-## Decisiones pendientes (no asumirlas)
+## Decisiones (todas cerradas)
 
-- **Reentrenamiento:** hay copias casi idénticas entre train, val y test que el deduplicado por MD5 no detecta (`documentacion_tecnica.md`, punto 7). El modelo queda como está; si AWS aprueba la cuota de Training Jobs (hoy 0, solicitada el 25/11/2026) **antes del 02/12/2026**, se rehace la división agrupando copias y se reentrena en SageMaker. No reentrenar en local sin pedido explícito.
-
-**Ya resuelto:**
+- **Sin reentrenamiento** (7/12/2026): hay copias casi idénticas entre train, val y test que el deduplicado por MD5 no detecta (`documentacion_tecnica.md`, punto 7). La cuota de Training Jobs no se aprobó antes del 02/12/2026 y, de acuerdo con el tutor, el modelo queda como está. Rehacer la división y reentrenar es trabajo futuro. No reentrenar sin pedido explícito.
+- **Validación de secuencias abandonada** (7/12/2026): el profesional no respondió a tiempo. La doc la presenta como no realizada.
 - **AWS** (25/11/2026): bucket privado `mri-tumor-classifier-fg-2026`, región `us-east-2` (asignada por AWS, no se puede cambiar), perfil local `mri-tumor` con `aws login`. Se despliega el modelo entrenado localmente.
 - **Split 70/10/20** (19/10/2026), estratificado, deduplicado antes, `seed=42` — test agrandado para acotar el margen de error del recall por clase. `split_dataset(df)` recibe el DataFrame de `eda.listar_imagenes()` y devuelve 3 DataFrames.
 - **Sin balanceo de clases** tras deduplicar (ratio 1.06; justificado en `docs/documentacion_tecnica.md`, punto 1).
@@ -65,7 +66,7 @@ Kaggle dejó de usar el par `username`/`key` del `kaggle.json` viejo; ahora es u
 
 Todo actualizado en `config/config.yaml` y `docs/model_card.md`.
 
-Al resolver alguna de las pendientes, actualizá `config/config.yaml`, `docs/model_card.md` y la sección de stack del `README.md`, que la listan en paralelo.
+Si se cambia alguna decisión, actualizá `config/config.yaml`, `docs/model_card.md` y la sección de stack del `README.md`, que la listan en paralelo.
 
 ## Arquitectura
 
@@ -82,7 +83,6 @@ La regla de diseño central es que **el mismo código corre en los dos entornos 
 
 - `src/inference/inference.py` implementa las 4 funciones que SageMaker espera en script mode: `model_fn` (carga desde `model_dir`), `input_fn` (deserializa la imagen), `predict_fn`, `output_fn` (serializa a `{clase, probabilidad}`). Los nombres y firmas son fijos, los impone SageMaker.
 - `src/inference/predictor.py` es el cliente para invocar el endpoint ya desplegado; no comparte código con `inference.py`.
-- `src/pipeline/sagemaker_pipeline.py` es un stretch goal opcional. No lo priorices.
 
 ### Restricciones duras del AWS Free Tier
 
@@ -110,7 +110,7 @@ Presupuesto: 250 hs/mes notebooks, 50 hs/mes entrenamiento, 125 hs/mes inferenci
 
 ## Datos
 
-El dataset ([Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset), 7.200 imágenes — 1.800 por clase, balanceado) **no se versiona**: vive en S3 bajo los prefijos `raw/`, `processed/` y `models/`. El `.gitignore` bloquea `data/`, `models/` y todas las extensiones de imagen y de pesos (`.pt`, `.pth`, `.h5`, `.ckpt`, `.npy`). No agregues datos ni artefactos de modelo al repo.
+El dataset ([Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset), 7.200 imágenes — 1.800 por clase, balanceado) **no se versiona** ni se sube a S3: se descarga de Kaggle con `kagglehub`. En S3 solo está el paquete del modelo, bajo `models/`. El `.gitignore` bloquea `data/`, `models/` y todas las extensiones de imagen y de pesos (`.pt`, `.pth`, `.h5`, `.ckpt`, `.npy`). No agregues datos ni artefactos de modelo al repo.
 
 ## Idioma
 
